@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HFA Hub</title>
+  <!--
+    HFA Hub: the start page of the HFA tools. One self-contained file, no build step, no requests to the network.
+    Design: hfa-ds/docs/designprinciper.md (title bar 4.10, typography 2, surface layers 3.3, indication 5.3).
+    The colours are copies of hfa-ds/tokens.json (mode/light and mode/dark); the test tokens-sync in hfa-ds compares them.
+    The links are relative: they work on GitHub Pages and from file:// when the tool repos lie next to this folder.
+  -->
+  <style>
+    :root {
+      --background-base: #EAF0F6;
+      --background-elevated: #FAFBFC;
+      --background-sunken: #E0E6EC;
+      --background-info: #7CB8F0;
+      --foreground-base: #0D1117;
+      --foreground-muted: #57606A;
+      --brand-primary: #D70000;
+      --shadow-hovered: 4px 4px 4px rgba(13, 17, 23, 0.4);
+      --shadow-selected: 0 0 2px 4px rgba(13, 17, 23, 0.4);
+      --font-sans: "Open Sans", Arial, sans-serif;
+      --font-size-xs: 12px;
+      --font-size-sm: 14px;
+      --font-size-md: 16px;
+      --font-size-lg: 20px;
+      --font-weight-regular: 400;
+      --font-weight-bold: 700;
+      --radius: 8px;
+    }
+    :root[data-theme="dark"] {
+      --background-base: #272C34;
+      --background-elevated: #383D45;
+      --background-sunken: #191E25;
+      --background-info: #133B63;
+      --foreground-base: #FAFBFC;
+      --foreground-muted: #C9D1D9;
+      --brand-primary: #FF4444;
+      --shadow-hovered: 4px 4px 4px rgba(250, 251, 252, 0.4);
+      --shadow-selected: 0 0 2px 4px rgba(250, 251, 252, 0.4);
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; font: var(--font-size-sm)/1.5 var(--font-sans); color: var(--foreground-base); background: var(--background-base); }
+    .app { max-width: 1100px; margin: 0 auto; padding: 24px; }
+
+    /* Title bar (4.10): the app name with a square in the brand colour, the theme switch at the far right. */
+    .titlebar { display: flex; align-items: center; gap: 12px; padding: 8px 16px; margin: 0 0 16px; border: 1px solid var(--foreground-muted); border-radius: var(--radius); background: var(--background-elevated); }
+    .app-title { margin: 0; font-size: var(--font-size-lg); line-height: 1.3; font-weight: var(--font-weight-bold); display: flex; align-items: center; gap: 8px; }
+    .app-title .mark { width: 10px; height: 10px; border-radius: 2px; background: var(--brand-primary); }
+
+    /* Theme (the component Theme in HFA DS): a 44 x 24 switch, sun at the left in the light theme, moon at the right in the dark. */
+    button.theme-toggle { position: relative; width: 44px; height: 24px; padding: 0; margin: 0 0 0 auto; flex: none; cursor: pointer; font: inherit;
+      background: var(--background-sunken); border: 1px solid var(--foreground-muted); border-radius: 12px; }
+    button.theme-toggle:hover { border-color: var(--foreground-base); }
+    button.theme-toggle .knob { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 9px; display: flex; align-items: center; justify-content: center;
+      background: var(--background-elevated); border: 1px solid var(--foreground-muted); color: var(--foreground-base); transition: left .15s; }
+    button.theme-toggle .knob svg { width: 14px; height: 14px; }
+    button.theme-toggle .knob .moon, button.theme-toggle[aria-checked="true"] .knob .sun { display: none; }
+    button.theme-toggle[aria-checked="true"] .knob .moon { display: block; }
+    button.theme-toggle[aria-checked="true"] .knob { left: 22px; }
+
+    .intro { margin: 0 0 16px; max-width: 70ch; }
+
+    /* The tools: cards (elevated, 1 px foreground.base) on the page (base). The whole card opens the tool. */
+    .tools { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+    .tool { position: relative; display: flex; flex-direction: column; gap: 8px; height: 100%; padding: 16px; border: 1px solid var(--foreground-base); border-radius: var(--radius); background: var(--background-elevated); }
+    .tool h2 { margin: 0; font-size: var(--font-size-md); font-weight: var(--font-weight-bold); }
+    .tool h2 a { color: inherit; text-decoration: none; outline: none; }
+    .tool h2 a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); } /* the link covers the card */
+    .tool .method { margin: 0; font-size: var(--font-size-xs); line-height: 1.35; color: var(--foreground-muted); }
+    .tool .what { margin: 0; flex: 1 1 auto; }
+    .tool .foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; min-height: 28px; }
+    /* Indication and focus (5.3): the same shadows as the objects in the tools. */
+    .tool.is-link:hover { box-shadow: var(--shadow-hovered); }
+    .tool.is-link:focus-within { box-shadow: var(--shadow-selected); }
+    .tool.is-link:has(.compact-btn:focus-visible) { box-shadow: none; }
+
+    /* Pill (4.9): the status is the fill; the text says the same thing. */
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: var(--font-size-xs); line-height: 1.35; color: var(--foreground-base); border: 1px solid var(--foreground-muted); background: var(--background-elevated); }
+    .pill.info { background: var(--background-info); border-color: var(--foreground-base); }
+
+    /* Compact Button (4.10): 28 px high, hovered = drop shadow, pressed = inner shadow. */
+    .compact-btn { position: relative; z-index: 1; display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; font-size: var(--font-size-sm); color: var(--foreground-base); text-decoration: none;
+      background: var(--background-elevated); border: 1px solid var(--foreground-muted); border-radius: var(--radius); }
+    .compact-btn:hover { box-shadow: 4px 4px 4px rgba(0, 0, 0, 0.2); }
+    .compact-btn:active { box-shadow: inset 0 0 4px 4px rgba(0, 0, 0, 0.2); }
+    .compact-btn:focus-visible { outline: none; box-shadow: var(--shadow-selected); }
+
+    .note { margin: 24px 0 0; max-width: 70ch; font-size: var(--font-size-xs); line-height: 1.35; color: var(--foreground-muted); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="titlebar">
+      <h1 class="app-title"><span class="mark" aria-hidden="true"></span>HFA Hub</h1>
+      <button type="button" class="theme-toggle" role="switch" aria-checked="false" aria-label="Dark theme" title="Switch between the light and the dark theme"><span class="knob" aria-hidden="true"><svg class="sun" viewBox="0 0 14 14"><circle cx="7" cy="7" r="3" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="M7 .5v2M7 11.5v2M.5 7h2M11.5 7h2M2.4 2.4l1.4 1.4M10.2 10.2l1.4 1.4M2.4 11.6l1.4-1.4M10.2 3.8l1.4-1.4" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg><svg class="moon" viewBox="0 0 14 14"><path d="M11.5 9A5 5 0 0 1 5 2.5a5 5 0 1 0 6.5 6.5z" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/></svg></span></button>
+    </header>
+
+    <main>
+      <p class="intro">Tools for safety and human factors analysis. Each one runs in the browser, without installation, a server or an account.</p>
+
+      <ul class="tools">
+        <li>
+          <article class="tool is-link" data-tool="hta">
+            <h2><a href="../hfa-hta/HTA.html">HTA</a></h2>
+            <p class="method">Hierarchical Task Analysis</p>
+            <p class="what">A task tree with a linked table for Tabular Task Analysis. Export to JSON and CSV.</p>
+            <div class="foot">
+              <span class="pill info">Under development</span>
+              <a class="compact-btn" href="../hfa-hta/hta_offline.html" title="Open HTA as a single file that can be saved and moved to an isolated environment">One-file version</a>
+            </div>
+          </article>
+        </li>
+        <li>
+          <article class="tool is-link" data-tool="bowtie">
+            <h2><a href="../hfa-bowtie/Bowtie.html">Bowtie</a></h2>
+            <p class="method">Bowtie diagram</p>
+            <p class="what">Causes, preventive and reactive barriers, top event and consequences. Prints on one A4 page.</p>
+            <div class="foot">
+              <span class="pill info">Under development</span>
+              <a class="compact-btn" href="../hfa-bowtie/Bowtie_offline.html" title="Open Bowtie as a single file that can be saved and moved to an isolated environment">One-file version</a>
+            </div>
+          </article>
+        </li>
+        <li>
+          <article class="tool is-link" data-tool="stpa">
+            <h2><a href="../hfa-stpa/workbench/index.html">STPA Workbench</a></h2>
+            <p class="method">System-Theoretic Process Analysis</p>
+            <p class="what">A control structure built in the diagram, with tables for losses, hazards, unsafe control actions and safety constraints.</p>
+            <div class="foot">
+              <span class="pill info">Under development</span>
+              <a class="compact-btn" href="../hfa-stpa/workbench/stpa_offline.html" title="Open STPA Workbench as a single file that can be saved and moved to an isolated environment">One-file version</a>
+            </div>
+          </article>
+        </li>
+        <li>
+          <article class="tool" data-tool="rbd">
+            <h2>RBD</h2>
+            <p class="method">Reliability Block Diagram</p>
+            <p class="what">Reliability block diagrams. Early design, not runnable yet.</p>
+            <div class="foot">
+              <span class="pill">Not runnable yet</span>
+            </div>
+          </article>
+        </li>
+      </ul>
+
+      <p class="note">An analysis stays in the browser and leaves it only when you save it to a file. The tools are under development, and their file formats may change.</p>
+    </main>
+  </div>
+
+  <script>
+    // Theme: a setting, kept in localStorage (the only thing this page stores).
+    (function () {
+      var KEY = "hfa-hub:theme", root = document.documentElement, sw = document.querySelector(".theme-toggle");
+      function apply(theme) { root.dataset.theme = theme; sw.setAttribute("aria-checked", String(theme === "dark")); }
+      var saved = null;
+      try { saved = localStorage.getItem(KEY); } catch (_) { /* private window */ }
+      apply(saved === "dark" ? "dark" : "light");
+      sw.addEventListener("click", function () {
+        var next = root.dataset.theme === "dark" ? "light" : "dark";
+        apply(next);
+        try { localStorage.setItem(KEY, next); } catch (_) { /* private window */ }
+      });
+    })();
+  </script>
+</body>
+</html>
