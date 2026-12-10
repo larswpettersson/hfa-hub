@@ -7,6 +7,7 @@ Start page for the HFA tools (Human Factors Analysis): one page that lists the t
 | HTA | `../hfa-hta/HTA.html` · one-file version `../hfa-hta/hta_offline.html` |
 | Bowtie | `../hfa-bowtie/Bowtie.html` · one-file version `../hfa-bowtie/Bowtie_offline.html` |
 | STPA Workbench | `../hfa-stpa/workbench/index.html` · one-file version `../hfa-stpa/workbench/stpa_offline.html` |
+| FETA | `../hfa-feta/FETA.html` · one-file version `../hfa-feta/FETA_offline.html` |
 | RBD | Listed, not runnable yet |
 
 ## Run it
@@ -16,11 +17,13 @@ Open `index.html` in a browser. There is nothing to install or build, and the pa
 The links are relative, so they work in two places:
 
 - **GitHub Pages:** `https://larswpettersson.github.io/hfa-hub/` next to the tools' own Pages sites.
-- **Locally and air-gapped (`file://`):** with the tool repositories in folders next to this one (`hfa-hub/`, `hfa-hta/`, `hfa-bowtie/`, `hfa-stpa/`).
+- **Locally and air-gapped (`file://`):** with the tool repositories in folders next to this one (`hfa-hub/`, `hfa-hta/`, `hfa-bowtie/`, `hfa-stpa/`, `hfa-feta/`).
 
 ## Design
 
 The page follows the design principles of the HFA family, [hfa-ds/docs/designprinciper.md](https://github.com/larswpettersson/hfa-ds/blob/main/docs/designprinciper.md) ([English](https://github.com/larswpettersson/hfa-ds/blob/main/docs/design-principles.md)):
+
+The hub's own design, and its planned extension with projects and a source library, are in [hfa-ds/docs/design-hub.md](https://github.com/larswpettersson/hfa-ds/blob/main/docs/design-hub.md) ([English](https://github.com/larswpettersson/hfa-ds/blob/main/docs/design-hub.en.md)).
 
 | Principle | In the hub |
 |---|---|
